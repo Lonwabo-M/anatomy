@@ -22,11 +22,19 @@ Docker's IPv4 port-forward then can't reach it and connections are reset. **Alwa
 setting in `vite.config.ts` is still respected (deep merge). `vite.config.ts` sets
 `allowedHosts: true` so the preview's external hostname is accepted.
 
-## Dev origin check
+## Dev origin check — CRITICAL
 `vinext/dist/server/dev-origin-check.js` (`validateDevRequest`) blocks cross-origin requests
 unless: no Origin header, localhost/127.0.0.1/::1, subdomain of localhost, Origin matches Host,
-or in `allowedDevOrigins`. The preview's same-origin requests (Origin hostname == Host hostname)
-pass this check.
+or in `allowedDevOrigins`.
+
+**The preview proxy sends a Host header that differs from the browser's Origin header** (the proxy
+uses an internal hostname, not the preview URL). So Origin ≠ Host, and the browser's module
+import requests (which carry an `Origin` header) get blocked. Without the hydration entry module,
+React never hydrates — the page renders as static HTML: no buttons work, no 3D viewer.
+
+**Fix:** `next.config.ts` adds `allowedDevOrigins: ['3000-' + process.env.BASE44_PUBLIC_HOST_SUFFIX]`
+so the preview origin is explicitly allowed. The env var is passed via the compose `environment:`
+block. Server must be restarted after changing `next.config.ts` (not hot-reloaded).
 
 ## Verification
 - `curl -H "Host: external.example" http://localhost:3000/` → 307 redirect to `/en`
