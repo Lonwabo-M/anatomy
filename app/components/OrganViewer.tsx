@@ -17,6 +17,7 @@ import {
 import type { Hotspot, Organ } from "../i18n/merge";
 import { format, type UiDictionary } from "../i18n/types";
 import type { AnatomyViewer } from "../lib/three/viewer";
+import type { InternalStructure } from "../lib/three/internal-structures";
 
 type Props = {
   organ: Organ;
@@ -27,6 +28,7 @@ type Props = {
   onCompare: () => void;
   quizActive: boolean;
   onQuizExit: () => void;
+  internalStructures?: InternalStructure[];
 };
 
 /** Fisher–Yates. The quiz asks for every structure once, in a fresh order. */
@@ -162,10 +164,11 @@ function useAuthoringFlag() {
   );
 }
 
-export function OrganViewer({ organ, t, autoRotate, onAutoRotate, compare, onCompare, quizActive, onQuizExit }: Props) {
+export function OrganViewer({ organ, t, autoRotate, onAutoRotate, compare, onCompare, quizActive, onQuizExit, internalStructures }: Props) {
   const mountRef = useRef<HTMLDivElement>(null);
   const viewerRef = useRef<AnatomyViewer | null>(null);
   const organRef = useRef(organ);
+  const internalStructuresRef = useRef(internalStructures);
   const autoRotateRef = useRef(autoRotate);
   const canvasLabelRef = useRef(t.viewer.canvas);
   const [selected, setSelected] = useState<Hotspot | null>(null);
@@ -201,7 +204,8 @@ export function OrganViewer({ organ, t, autoRotate, onAutoRotate, compare, onCom
 
   useEffect(() => {
     organRef.current = organ;
-  }, [organ]);
+    internalStructuresRef.current = internalStructures;
+  }, [organ, internalStructures]);
 
   useEffect(() => {
     autoRotateRef.current = autoRotate;
@@ -233,7 +237,7 @@ export function OrganViewer({ organ, t, autoRotate, onAutoRotate, compare, onCom
       viewer.setAutoRotate(autoRotateRef.current);
       viewer.setAuthoring(authoringRef.current);
       const current = organRef.current;
-      viewer.setOrgan(current.model, current.hotspots, current.accent).catch(() => {
+      viewer.setOrgan(current.model, current.hotspots, current.accent, internalStructuresRef.current).catch(() => {
         setLoading(false);
         setProgress(0);
       });
@@ -247,11 +251,11 @@ export function OrganViewer({ organ, t, autoRotate, onAutoRotate, compare, onCom
   }, []);
 
   useEffect(() => {
-    viewerRef.current?.setOrgan(organ.model, organ.hotspots, organ.accent).catch(() => {
+    viewerRef.current?.setOrgan(organ.model, organ.hotspots, organ.accent, internalStructures).catch(() => {
       setLoading(false);
       setProgress(0);
     });
-  }, [organ]);
+  }, [organ, internalStructures]);
 
   // A spinning specimen makes "click the mitral valve" a game of chance, so the
   // quiz holds the model still and restores the user's setting on exit.

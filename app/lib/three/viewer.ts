@@ -4,6 +4,7 @@ import gsap from "gsap";
 import type { Hotspot } from "../../i18n/merge";
 import { AnatomyAssetManager, type LoadedOrgan } from "./loaders";
 import { HotspotLayer } from "./hotspots";
+import { buildInternalStructures, collectStructureMaterials, type InternalStructure } from "./internal-structures";
 
 type ViewerCallbacks = {
   onLoading: (loading: boolean, progress: number) => void;
@@ -244,7 +245,7 @@ export class AnatomyViewer {
     this.assets.prefetch(url);
   }
 
-  async setOrgan(modelUrl: string, hotspots: Hotspot[], accent: string) {
+  async setOrgan(modelUrl: string, hotspots: Hotspot[], accent: string, internalStructures?: InternalStructure[]) {
     const request = ++this.loadRequest;
     this.select(null);
     this.callbacks.onLoading(true, 0);
@@ -287,6 +288,15 @@ export class AnatomyViewer {
     organ.pivot.position.set(0, 0, 0);
     this.scene.add(organ.pivot);
     organ.pivot.updateWorldMatrix(true, true);
+
+    // Build or reuse internal structures — AI-generated 3D primitives shown
+    // when the cross-section clipping plane is active.
+    let structuresGroup = organ.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
+    if (internalStructures && internalStructures.length > 0 && !structuresGroup) {
+      structuresGroup = buildInternalStructures(internalStructures);
+      organ.pivot.add(structuresGroup);
+    }
+    if (structuresGroup) structuresGroup.visible = this.crossSection;
 
     // Anchor the dots while the organ is still invisible, then play the intro.
     this.hotspots.attach(organ.pivot, hotspots, organ.meshes);
@@ -627,6 +637,11 @@ export class AnatomyViewer {
   toggleCrossSection() {
     this.crossSection = !this.crossSection;
     this.applyClipping(this.crossSection);
+
+    // Reveal AI-generated internal structures when the clipping plane cuts in.
+    const structuresGroup = this.organ?.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
+    if (structuresGroup) structuresGroup.visible = this.crossSection;
+
     gsap.fromTo(
       this.clipPlane,
       { constant: -1.8 },
@@ -648,6 +663,14 @@ export class AnatomyViewer {
       material.clippingPlanes = planes;
       material.needsUpdate = true;
     });
+    // Apply the same clipping plane to AI-generated internal structures.
+    const structuresGroup = this.organ.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
+    if (structuresGroup) {
+      collectStructureMaterials(structuresGroup).forEach((material) => {
+        material.clippingPlanes = planes;
+        material.needsUpdate = true;
+      });
+    }
     this.dirty = true;
   }
 
