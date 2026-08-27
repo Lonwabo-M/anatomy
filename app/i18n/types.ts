@@ -62,6 +62,22 @@ export type UiDictionary = {
     quizPrompt: string; quizA: string; quizB: string; quizC: string;
     lessonBody: string; systemIntro: string; system: string; primaryRole: string; bloodSupply: string;
   };
+  sections: {
+    capsAligned: string;
+    grade: string;
+    keyConcepts: string;
+    objectives: string;
+    keyTerms: string;
+    viewIn3D: string;
+    allSystems: string;
+    organs: string;
+    relatedOrgans: string;
+    noResults: string;
+    systemsTitle: string; systemsDescription: string;
+    lessonsTitle: string; lessonsDescription: string;
+    libraryTitle: string; libraryDescription: string;
+    notesTitle: string; notesDescription: string;
+  };
 };
 
 export type Dictionary = { ui: UiDictionary; organs: OrganContentDictionary };

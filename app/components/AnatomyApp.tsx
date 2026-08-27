@@ -24,6 +24,11 @@ import {
   X,
 } from "lucide-react";
 import { OrganViewer } from "./OrganViewer";
+import { OrganArt } from "./OrganArt";
+import { SystemsView } from "./SystemsView";
+import { LessonsView } from "./LessonsView";
+import { LibraryView } from "./LibraryView";
+import { NotesView } from "./NotesView";
 import type { OrganId } from "../lib/anatomy-data";
 import type { LocaleConfig } from "../i18n/config";
 import { locales } from "../i18n/config";
@@ -31,46 +36,7 @@ import { buildOrgans, indexOrgans, type Organ } from "../i18n/merge";
 import { format, type Dictionary, type UiDictionary } from "../i18n/types";
 
 type Modal = "lesson" | "quiz" | "animation" | "system" | null;
-
-/**
- * Renders an organ illustration, or its accent glyph for organs that ship as a
- * 3D model without the painted asset set. Keeps every image slot filled instead
- * of leaving a broken `<img>` behind.
- */
-function OrganArt({
-  organ,
-  asset,
-  alt,
-  size,
-}: {
-  organ: Organ;
-  asset: "thumb" | "organ" | "microscopic" | "compare" | "location";
-  alt: string;
-  size?: number;
-}) {
-  if (!organ.illustrated) {
-    // An empty alt means a surrounding control already names this, so the
-    // glyph should be skipped rather than announced with no label.
-    const labelling = alt ? { role: "img", "aria-label": alt } : { "aria-hidden": true };
-    return (
-      <span className="art-fallback" style={{ "--art-accent": organ.accent } as React.CSSProperties} {...labelling}>
-        {organ.icon}
-      </span>
-    );
-  }
-  return (
-    <img
-      key={`${organ.id}-${asset}`}
-      src={`/anatomy/${organ.id}/${asset}.webp`}
-      alt={alt}
-      width={size}
-      height={size}
-      loading={asset === "thumb" ? "eager" : "lazy"}
-      decoding="async"
-    />
-  );
-}
-
+type View = "explore" | "systems" | "lessons" | "library" | "notes";
 
 /**
  * Measurements like "250–350 g" begin with a digit, which Unicode treats as
@@ -128,6 +94,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const [query, setQuery] = useState("");
   const [mobileLibrary, setMobileLibrary] = useState(false);
   const [quizActive, setQuizActive] = useState(false);
+  const [view, setView] = useState<View>("lessons");
   const contentRef = useRef<HTMLDivElement>(null);
   const prefetched = useRef(new Set<OrganId>());
   const organ = organById[organId];
@@ -161,6 +128,19 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
     setQuizActive(false);
   };
 
+  /** Used by the page views (Systems, Lessons, Library) to jump into Explore. */
+  const handleSelectOrgan = (id: OrganId) => {
+    selectOrgan(id);
+    setModal(null);
+    setView("explore");
+  };
+
+  const switchView = (next: View) => {
+    setView(next);
+    setModal(null);
+    setQuizActive(false);
+  };
+
   // Warms the model in the HTTP cache while the pointer is still travelling,
   // so the switch usually renders without a visible loading pass.
   const prefetchOrgan = (id: OrganId) => {
@@ -177,11 +157,11 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <em>{t.brand.tagline}</em>
         </button>
         <nav className="main-nav" aria-label="Primary navigation">
-          <button className="active"><Compass size={17} /> {t.nav.explore}</button>
-          <button><BrainCircuit size={17} /> {t.nav.systems}</button>
-          <button onClick={() => setModal("lesson")}><BookOpen size={17} /> {t.nav.lessons}</button>
-          <button><LibraryBig size={17} /> {t.nav.library}</button>
-          <button><NotebookPen size={17} /> {t.nav.notes}</button>
+          <button className={view === "lessons" ? "active" : ""} onClick={() => switchView("lessons")}><BookOpen size={17} /> {t.nav.lessons}</button>
+          <button className={view === "notes" ? "active" : ""} onClick={() => switchView("notes")}><NotebookPen size={17} /> {t.nav.notes}</button>
+          <button className={view === "explore" ? "active" : ""} onClick={() => switchView("explore")}><Compass size={17} /> {t.nav.explore}</button>
+          <button className={view === "systems" ? "active" : ""} onClick={() => switchView("systems")}><BrainCircuit size={17} /> {t.nav.systems}</button>
+          <button className={view === "library" ? "active" : ""} onClick={() => switchView("library")}><LibraryBig size={17} /> {t.nav.library}</button>
         </nav>
         <label className="search-box">
           <Search size={17} />
@@ -192,6 +172,8 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
         <button className="mobile-library-trigger" onClick={() => setMobileLibrary(true)} aria-label={t.library.open}><LibraryBig size={20} /></button>
       </header>
 
+      {view === "explore" ? (
+      <>
       <div className="workspace">
         <aside className={`organ-library ${mobileLibrary ? "open" : ""}`}>
           <div className="panel-heading">
@@ -325,6 +307,16 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <button onClick={() => setModal("system")}>{t.cards.seeSystem} <ArrowRight size={14} /></button>
         </article>
       </section>
+      </>
+      ) : view === "systems" ? (
+        <SystemsView organs={organs} organById={organById} onSelectOrgan={handleSelectOrgan} t={t} />
+      ) : view === "lessons" ? (
+        <LessonsView organs={organs} organById={organById} onSelectOrgan={handleSelectOrgan} t={t} />
+      ) : view === "library" ? (
+        <LibraryView organs={organs} organById={organById} onSelectOrgan={handleSelectOrgan} t={t} />
+      ) : view === "notes" ? (
+        <NotesView organs={organs} organById={organById} onSelectOrgan={handleSelectOrgan} t={t} />
+      ) : null}
 
       {modal && <LearningModal type={modal} organ={organ} t={t} onClose={() => setModal(null)} />}
       {mobileLibrary && <button className="drawer-backdrop" aria-label={t.library.close} onClick={() => setMobileLibrary(false)} />}
