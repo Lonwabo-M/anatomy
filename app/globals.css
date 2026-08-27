@@ -1286,3 +1286,255 @@ button.organ-card-image:focus-visible { outline: 2px solid #8b6fc4; outline-offs
   .quiz-answer > div strong { font-size: 17px; }
   .authoring-panel { inset-inline-start: 10px; max-width: calc(100% - 20px); bottom: 82px; }
 }
+
+/* ── Learning Platform: Diagrams, Exam Prep, Tips ─────────────────────────── */
+
+.diagram-figure {
+  margin: 16px 0;
+  border: 1px solid rgba(168, 140, 120, 0.3);
+  border-radius: 12px;
+  overflow: hidden;
+  background: #faf6f0;
+}
+
+.diagram-svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+
+.diagram-caption {
+  padding: 8px 14px;
+  font-size: 12px;
+  color: #7a6a5e;
+  font-style: italic;
+  border-top: 1px solid rgba(168, 140, 120, 0.2);
+}
+
+.diagram-toggle {
+  margin: 14px 0;
+}
+
+.diagram-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1.5px solid rgba(168, 140, 120, 0.4);
+  border-radius: 20px;
+  background: #f5ede3;
+  color: #6a5a4e;
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.diagram-toggle-btn:hover {
+  background: #ebe0d0;
+  border-color: #a88c78;
+}
+
+.diagram-toggle-btn.active {
+  background: #e0d0c0;
+  color: #4a3a2e;
+}
+
+/* Lesson sections */
+.lesson-section {
+  margin: 20px 0;
+  padding: 16px 0;
+  border-top: 1px solid rgba(168, 140, 120, 0.15);
+}
+
+.lesson-section-heading {
+  font-size: 16px;
+  font-weight: 700;
+  color: #5a4a3e;
+  margin-bottom: 10px;
+  padding-bottom: 6px;
+  border-bottom: 2px solid rgba(168, 140, 120, 0.2);
+}
+
+.lesson-paragraph {
+  font-size: 14px;
+  line-height: 1.7;
+  color: #4a3a32;
+  margin: 8px 0;
+}
+
+/* Exam preparation */
+.exam-prep-section {
+  margin: 24px 0;
+  padding-top: 16px;
+  border-top: 2px solid rgba(168, 140, 120, 0.2);
+}
+
+.exam-section-title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 15px;
+  font-weight: 700;
+  color: #5a4a3e;
+  margin-bottom: 14px;
+}
+
+.exam-questions {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.exam-question {
+  background: #f5ede3;
+  border: 1px solid rgba(168, 140, 120, 0.25);
+  border-radius: 10px;
+  padding: 14px;
+}
+
+.exam-question-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.exam-question-text {
+  font-size: 13px;
+  font-weight: 600;
+  color: #4a3a32;
+  line-height: 1.5;
+  flex: 1;
+}
+
+.exam-marks {
+  font-size: 11px;
+  font-weight: 700;
+  color: #a07060;
+  white-space: nowrap;
+  padding: 2px 8px;
+  border-radius: 10px;
+  background: rgba(160, 112, 96, 0.12);
+}
+
+.exam-answer-toggle {
+  margin-top: 10px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #2a7d4a;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 4px 0;
+}
+
+.exam-answer-toggle:hover {
+  text-decoration: underline;
+}
+
+.exam-answer {
+  margin-top: 10px;
+  padding: 10px 12px;
+  background: rgba(42, 125, 74, 0.08);
+  border-radius: 8px;
+  font-size: 13px;
+  line-height: 1.6;
+  color: #3a5a3a;
+  display: flex;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+/* Exam tips box */
+.exam-tips-box {
+  margin: 20px 0;
+  padding: 14px 16px;
+  background: rgba(42, 125, 74, 0.06);
+  border: 1px solid rgba(42, 125, 74, 0.2);
+  border-radius: 10px;
+}
+
+.exam-tips-box h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #2a7d4a;
+  margin-bottom: 10px;
+}
+
+.exam-tips-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.exam-tips-box li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #4a5a3a;
+  padding: 4px 0 4px 18px;
+  position: relative;
+}
+
+.exam-tips-box li::before {
+  content: "💡";
+  position: absolute;
+  left: 0;
+  font-size: 11px;
+}
+
+/* Common mistakes box */
+.common-mistakes-box {
+  margin: 20px 0;
+  padding: 14px 16px;
+  background: rgba(196, 74, 58, 0.06);
+  border: 1px solid rgba(196, 74, 58, 0.2);
+  border-radius: 10px;
+}
+
+.common-mistakes-box h4 {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  font-weight: 700;
+  color: #c44a3a;
+  margin-bottom: 10px;
+}
+
+.common-mistakes-box ul {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.common-mistakes-box li {
+  font-size: 13px;
+  line-height: 1.6;
+  color: #6a3a32;
+  padding: 4px 0 4px 18px;
+  position: relative;
+}
+
+.common-mistakes-box li::before {
+  content: "⚠";
+  position: absolute;
+  left: 0;
+  font-size: 11px;
+  color: #c44a3a;
+}
+
+/* Notes diagram integration */
+.note-body .diagram-toggle {
+  margin: 12px 0 20px;
+}
+
+/* Responsive */
+@media (max-width: 780px) {
+  .diagram-svg { font-size: 10px; }
+  .lesson-paragraph { font-size: 13px; }
+  .exam-question-text { font-size: 12px; }
+}

@@ -94,7 +94,7 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
   const [query, setQuery] = useState("");
   const [mobileLibrary, setMobileLibrary] = useState(false);
   const [quizActive, setQuizActive] = useState(false);
-  const [view, setView] = useState<View>("explore");
+  const [view, setView] = useState<View>("lessons");
   const contentRef = useRef<HTMLDivElement>(null);
   const prefetched = useRef(new Set<OrganId>());
   const organ = organById[organId];
@@ -157,11 +157,11 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           <em>{t.brand.tagline}</em>
         </button>
         <nav className="main-nav" aria-label="Primary navigation">
+          <button className={view === "lessons" ? "active" : ""} onClick={() => switchView("lessons")}><BookOpen size={17} /> {t.nav.lessons}</button>
+          <button className={view === "notes" ? "active" : ""} onClick={() => switchView("notes")}><NotebookPen size={17} /> {t.nav.notes}</button>
           <button className={view === "explore" ? "active" : ""} onClick={() => switchView("explore")}><Compass size={17} /> {t.nav.explore}</button>
           <button className={view === "systems" ? "active" : ""} onClick={() => switchView("systems")}><BrainCircuit size={17} /> {t.nav.systems}</button>
-          <button className={view === "lessons" ? "active" : ""} onClick={() => switchView("lessons")}><BookOpen size={17} /> {t.nav.lessons}</button>
           <button className={view === "library" ? "active" : ""} onClick={() => switchView("library")}><LibraryBig size={17} /> {t.nav.library}</button>
-          <button className={view === "notes" ? "active" : ""} onClick={() => switchView("notes")}><NotebookPen size={17} /> {t.nav.notes}</button>
         </nav>
         <label className="search-box">
           <Search size={17} />

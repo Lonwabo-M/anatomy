@@ -1,11 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, Lightbulb, AlertTriangle } from "lucide-react";
 import type { Organ } from "../i18n/merge";
 import type { OrganId } from "../lib/anatomy-data";
 import { notes, systemsById, type NoteDef } from "../lib/curriculum-data";
 import { format, type UiDictionary } from "../i18n/types";
+import { DiagramToggle } from "./Diagrams";
 
 export function NotesView({
   organs,
@@ -65,11 +66,19 @@ export function NotesView({
 function NoteBody({ note, t }: { note: NoteDef; t: UiDictionary }) {
   return (
     <div className="note-body">
+      {/* Diagram */}
+      {note.diagram && (
+        <DiagramToggle name={note.diagram} caption={note.diagramCaption} />
+      )}
+
+      {/* Key points */}
       <ul className="note-points">
         {note.points.map((point, i) => (
           <li key={i}>{point}</li>
         ))}
       </ul>
+
+      {/* Key terms */}
       <h3>{t.sections.keyTerms}</h3>
       <dl className="note-definitions">
         {note.definitions.map((d) => (
@@ -79,6 +88,30 @@ function NoteBody({ note, t }: { note: NoteDef; t: UiDictionary }) {
           </div>
         ))}
       </dl>
+
+      {/* Exam tips */}
+      {note.examTips.length > 0 && (
+        <div className="exam-tips-box">
+          <h4><Lightbulb size={16} /> Exam Tips</h4>
+          <ul>
+            {note.examTips.map((tip, i) => (
+              <li key={i}>{tip}</li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      {/* Common mistakes */}
+      {note.commonMistakes.length > 0 && (
+        <div className="common-mistakes-box">
+          <h4><AlertTriangle size={16} /> Common Mistakes to Avoid</h4>
+          <ul>
+            {note.commonMistakes.map((mistake, i) => (
+              <li key={i}>{mistake}</li>
+            ))}
+          </ul>
+        </div>
+      )}
     </div>
   );
 }
