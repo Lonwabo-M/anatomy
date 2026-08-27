@@ -34,7 +34,6 @@ import type { LocaleConfig } from "../i18n/config";
 import { locales } from "../i18n/config";
 import { buildOrgans, indexOrgans, type Organ } from "../i18n/merge";
 import { format, type Dictionary, type UiDictionary } from "../i18n/types";
-import { getInternalStructures } from "../lib/cross-section-data";
 
 type Modal = "lesson" | "quiz" | "animation" | "system" | null;
 type View = "explore" | "systems" | "lessons" | "library" | "notes";
@@ -218,7 +217,6 @@ export function AnatomyApp({ locale, dictionary }: { locale: LocaleConfig; dicti
           onCompare={() => setCompare(!compare)}
           quizActive={quizActive}
           onQuizExit={() => setQuizActive(false)}
-          internalStructures={getInternalStructures(organId)}
         />
 
         <aside className="info-panel" ref={contentRef}>

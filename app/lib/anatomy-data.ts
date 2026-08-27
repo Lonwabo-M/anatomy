@@ -25,6 +25,8 @@ export type HotspotStructure = {
 export type OrganStructure = {
   id: OrganId;
   model: string;
+  /** AI-generated internal anatomy GLB, revealed by the cross-section tool. */
+  internalModel: string;
   icon: string;
   accent: string;
   /** Whether `/anatomy/<id>/*.webp` illustrations exist. */
@@ -38,6 +40,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "heart",
     model: "/models/heart.glb",
+    internalModel: "/models/internal/heart-internal.glb",
     icon: "♥",
     accent: "#ee7c6a",
     illustrated: true,
@@ -54,6 +57,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "brain",
     model: "/models/brain.glb",
+    internalModel: "/models/internal/brain-internal.glb",
     icon: "◉",
     accent: "#c58696",
     illustrated: true,
@@ -68,6 +72,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "lungs",
     model: "/models/lungs.glb",
+    internalModel: "/models/internal/lungs-internal.glb",
     icon: "◍",
     accent: "#dd8f8b",
     illustrated: true,
@@ -83,6 +88,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "liver",
     model: "/models/liver.glb",
+    internalModel: "/models/internal/liver-internal.glb",
     icon: "≈",
     accent: "#b86858",
     illustrated: true,
@@ -96,6 +102,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "kidneys",
     model: "/models/kidneys.glb",
+    internalModel: "/models/internal/kidneys-internal.glb",
     icon: "∞",
     accent: "#c96963",
     illustrated: true,
@@ -109,6 +116,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "eyeball",
     model: "/models/eyeball.glb",
+    internalModel: "/models/internal/eyeball-internal.glb",
     icon: "⊙",
     accent: "#7294b9",
     illustrated: true,
@@ -122,6 +130,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "intestine",
     model: "/models/intestine.glb",
+    internalModel: "/models/internal/intestine-internal.glb",
     icon: "§",
     accent: "#d78b77",
     illustrated: true,
@@ -135,6 +144,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "pancreas",
     model: "/models/pancreas.glb",
+    internalModel: "/models/internal/pancreas-internal.glb",
     icon: "◈",
     accent: "#c69a5e",
     illustrated: true,
@@ -149,6 +159,7 @@ export const organStructures: OrganStructure[] = [
   {
     id: "skin",
     model: "/models/skin.glb",
+    internalModel: "/models/internal/skin-internal.glb",
     icon: "▦",
     accent: "#c99277",
     illustrated: true,

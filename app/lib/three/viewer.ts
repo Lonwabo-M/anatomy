@@ -4,7 +4,6 @@ import gsap from "gsap";
 import type { Hotspot } from "../../i18n/merge";
 import { AnatomyAssetManager, type LoadedOrgan } from "./loaders";
 import { HotspotLayer } from "./hotspots";
-import { buildInternalStructures, collectStructureMaterials, type InternalStructure } from "./internal-structures";
 
 type ViewerCallbacks = {
   onLoading: (loading: boolean, progress: number) => void;
@@ -31,6 +30,8 @@ export class AnatomyViewer {
   private camera = new THREE.PerspectiveCamera(CAMERA_FOV, 1, 0.1, 100);
   private controls: OrbitControls;
   private assets: AnatomyAssetManager;
+  private internalAssets: AnatomyAssetManager;
+  private internalOrgan: LoadedOrgan | null = null;
   private hotspots = new HotspotLayer();
   private callbacks: ViewerCallbacks;
   private container: HTMLElement;
@@ -119,6 +120,7 @@ export class AnatomyViewer {
     this.controls.target.set(HOME_TARGET.x, HOME_TARGET.y, HOME_TARGET.z);
 
     this.assets = new AnatomyAssetManager(this.renderer);
+    this.internalAssets = new AnatomyAssetManager(this.renderer);
     this.buildEnvironment();
 
     this.resizeObserver = new ResizeObserver(() => this.resize());
@@ -245,7 +247,7 @@ export class AnatomyViewer {
     this.assets.prefetch(url);
   }
 
-  async setOrgan(modelUrl: string, hotspots: Hotspot[], accent: string, internalStructures?: InternalStructure[]) {
+  async setOrgan(modelUrl: string, hotspots: Hotspot[], accent: string, internalModelUrl?: string) {
     const request = ++this.loadRequest;
     this.select(null);
     this.callbacks.onLoading(true, 0);
@@ -265,6 +267,10 @@ export class AnatomyViewer {
         ease: "power2.in",
         onUpdate: () => (this.dirty = true),
       });
+      if (this.internalOrgan) {
+        this.internalAssets.release(this.internalOrgan);
+        this.internalOrgan = null;
+      }
       this.assets.release(outgoing);
       this.organ = null;
       this.dirty = true;
@@ -289,14 +295,28 @@ export class AnatomyViewer {
     this.scene.add(organ.pivot);
     organ.pivot.updateWorldMatrix(true, true);
 
-    // Build or reuse internal structures — AI-generated 3D primitives shown
-    // when the cross-section clipping plane is active.
-    let structuresGroup = organ.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
-    if (internalStructures && internalStructures.length > 0 && !structuresGroup) {
-      structuresGroup = buildInternalStructures(internalStructures);
-      organ.pivot.add(structuresGroup);
+    // Load AI-generated internal anatomy GLB — shown when the cross-section
+    // clipping plane is active. Uses a separate asset manager to keep the
+    // outer-shell cache independent.
+    if (internalModelUrl) {
+      try {
+        this.internalOrgan = await this.internalAssets.load(internalModelUrl);
+        this.internalOrgan.pivot.name = "internal-model";
+        this.internalOrgan.pivot.rotation.set(0, 0, 0);
+        this.internalOrgan.pivot.position.set(0, 0, 0);
+        this.internalOrgan.pivot.visible = this.crossSection;
+        this.internalOrgan.meshes.forEach((mesh) => {
+          const materials = Array.isArray(mesh.material) ? mesh.material : [mesh.material];
+          materials.forEach((m) => {
+            if (m instanceof THREE.MeshStandardMaterial) m.side = THREE.DoubleSide;
+            m.needsUpdate = true;
+          });
+        });
+        organ.pivot.add(this.internalOrgan.pivot);
+      } catch {
+        this.internalOrgan = null;
+      }
     }
-    if (structuresGroup) structuresGroup.visible = this.crossSection;
 
     // Anchor the dots while the organ is still invisible, then play the intro.
     this.hotspots.attach(organ.pivot, hotspots, organ.meshes);
@@ -638,9 +658,9 @@ export class AnatomyViewer {
     this.crossSection = !this.crossSection;
     this.applyClipping(this.crossSection);
 
-    // Reveal AI-generated internal structures when the clipping plane cuts in.
-    const structuresGroup = this.organ?.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
-    if (structuresGroup) structuresGroup.visible = this.crossSection;
+    // Reveal AI-generated internal anatomy model when the clipping plane cuts in.
+    const internalModel = this.organ?.pivot.getObjectByName("internal-model");
+    if (internalModel) internalModel.visible = this.crossSection;
 
     gsap.fromTo(
       this.clipPlane,
@@ -663,12 +683,17 @@ export class AnatomyViewer {
       material.clippingPlanes = planes;
       material.needsUpdate = true;
     });
-    // Apply the same clipping plane to AI-generated internal structures.
-    const structuresGroup = this.organ.pivot.getObjectByName("internal-structures") as THREE.Group | undefined;
-    if (structuresGroup) {
-      collectStructureMaterials(structuresGroup).forEach((material) => {
-        material.clippingPlanes = planes;
-        material.needsUpdate = true;
+    // Apply the same clipping plane to the AI-generated internal model.
+    const internalModel = this.organ.pivot.getObjectByName("internal-model");
+    if (internalModel) {
+      internalModel.traverse((child) => {
+        if (child instanceof THREE.Mesh) {
+          const materials = Array.isArray(child.material) ? child.material : [child.material];
+          materials.forEach((m) => {
+            m.clippingPlanes = planes;
+            m.needsUpdate = true;
+          });
+        }
       });
     }
     this.dirty = true;
@@ -708,6 +733,7 @@ export class AnatomyViewer {
     this.hotspots.dispose();
     this.depthMaterial.dispose();
     this.assets.dispose();
+    this.internalAssets.dispose();
     this.scene.environment?.dispose();
     (this.contactShadow.material as THREE.MeshBasicMaterial).map?.dispose();
     this.renderer.dispose();
